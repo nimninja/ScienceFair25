@@ -1,14 +1,21 @@
-import os
 import pandas as pd
 import numpy as np
 from tensorflow.keras.models import load_model
 import streamlit as st
 
+from paths import stemi_model_path
+
 # Set a fixed maximum length for the ECG signals (adjust based on your data)
 max_length = 1251  # Adjust this value based on your data
 
-# Load the trained model (replace with your actual path to the trained model)
-model = load_model(r"C:\Users\nimay\Downloads\BACKUPfinal_cnn_lstm_stemi_model.h5")
+_model = None
+
+
+def _get_model():
+    global _model
+    if _model is None:
+        _model = load_model(str(stemi_model_path()))
+    return _model
 
 # Function to preprocess ECG data
 def preprocess_ecg_data(file_path):
@@ -61,7 +68,7 @@ def predict_stemi(file_path):
     signal = preprocess_ecg_data(file_path)
 
     # Predict using the trained model
-    prediction = model.predict(signal)
+    prediction = _get_model().predict(signal)
 
     # Convert prediction to label (0 = Non-STEMI, 1 = STEMI)
     label = 'STEMI' if prediction > 0.5 else 'Non-STEMI'

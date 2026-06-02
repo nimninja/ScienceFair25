@@ -1,6 +1,6 @@
 """
 Standalone Streamlit app for ECG digitization only (no MongoDB / diagnosis).
-Run: streamlit run digitization_app.py
+Run: streamlit run apps/digitization_app.py
 """
 
 import os
@@ -8,12 +8,15 @@ import shutil
 import tempfile
 from pathlib import Path
 
+import bootstrap  # noqa: F401 — adds src/ to sys.path
+
 import matplotlib.pyplot as plt
 import pandas as pd
 import streamlit as st
 from pdf2image import convert_from_path
 from PIL import Image
 
+import paths  # noqa: F401
 from digitization import main
 
 st.set_page_config(page_title="ECG Digitization", page_icon="📈", layout="wide")

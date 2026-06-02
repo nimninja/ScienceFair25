@@ -1,0 +1,25 @@
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+.idea/
+
+# Runtime / digitization artifacts
+annotated_image.png
+tmpecgs/
+tmp*/
+*_split_images/
+
+# Local data outputs (keep folder via .gitkeep)
+data/input/*
+!data/input/.gitkeep
+data/final/*
+!data/final/.gitkeep
+
+# Models (large binaries)
+models/*.h5
+models/*.keras
+
+# OS
+.DS_Store
+Thumbs.db

@@ -1,3 +1,5 @@
+from paths import TRAINING_DIR, FINAL_DIR, INPUT_DIR
+
 import numpy as np
 from sklearn.linear_model import SGDClassifier
 from sklearn.preprocessing import StandardScaler
@@ -24,21 +26,21 @@ from sklearn.tree import DecisionTreeClassifier
 from sklearn.metrics import PredictionErrorDisplay
 
 
-AFIB_df = pd.read_csv("bradycardia_data.csv")
+AFIB_df = pd.read_csv(TRAINING_DIR / "bradycardia_data.csv")
 AFIB_test = AFIB_df.sample(frac=0.2, random_state=42)  # random_state for reproducibility
 AFIB_X = AFIB_df.drop(AFIB_test.index)
 
-Sinus_df = pd.read_csv("sinus_data3.csv")
+Sinus_df = pd.read_csv(TRAINING_DIR / "sinus_data3.csv")
 Sinus_test = Sinus_df.sample(frac=0.2, random_state=42)  # random_state for reproducibility
 Sinus_X = Sinus_df.drop(Sinus_test.index)
 
 
-tachycardia_df = pd.read_csv("tachycardia_data.csv")
+tachycardia_df = pd.read_csv(TRAINING_DIR / "tachycardia_data.csv")
 tachycardia_test = tachycardia_df.sample(frac=0.2, random_state=42)  # random_state for reproducibility
 tachycardia_X = tachycardia_df.drop(tachycardia_test.index)
 
 
-bradycardia_df = pd.read_csv("bradycardia_data.csv")
+bradycardia_df = pd.read_csv(TRAINING_DIR / "bradycardia_data.csv")
 bradycardia_test = bradycardia_df.sample(frac=0.2, random_state=42)  # random_state for reproducibility
 bradycardia_X = bradycardia_df.drop(bradycardia_test.index)
 
@@ -72,7 +74,7 @@ clf = RandomForestClassifier(
 clf.fit(X, Y)
 
 
-y_pred = clf.predict("input/MLINPUT.csv")
+y_pred = clf.predict(FINAL_DIR / "MLINPUT.csv")
 
 print(y_pred)
 
