@@ -16,7 +16,7 @@ start_time = time.perf_counter()
 import streamlit as st
 from pdf2image import convert_from_path
 
-def main(image_path, display):
+def main(image_path, display, show_streamlit=False):
     image_path = image_path
 
 
@@ -37,8 +37,9 @@ def main(image_path, display):
     width, height = image.size
 
     fig, ax = plt.subplots(1, figsize=(12, 8))
-    if display == True:
-        ax.imshow(image)
+    ax.imshow(image)
+    ax.set_xlim(0, width)
+    ax.set_ylim(height, 0)
 
 
     ECG_Labels = ['1', '2', '3', 'aVR', 'aVL', 'aVF', 'V1', 'V2', 'V3', 'V4', 'V5', 'V6', 'VI', 'II', 'I', 'III', '111',
@@ -474,10 +475,11 @@ def main(image_path, display):
 
 
 
-            st.pyplot(plt.show())
+            if show_streamlit:
+                st.pyplot(plt.gcf())
+            plt.close()
 
-
-            subdirs.append(f"{subdir}/{file}.csv")
+            subdirs.append(os.path.join(subdir, f"{file}.csv"))
 
     return subdirs
 
