@@ -16,6 +16,63 @@ start_time = time.perf_counter()
 import streamlit as st
 from pdf2image import convert_from_path
 
+LEAD_GRID = [
+    ["I", "aVR", "V1", "V4"],
+    ["II", "aVL", "V2", "V5"],
+    ["III", "aVF", "V3", "V6"],
+    ["II10s", "", "", ""],
+]
+
+
+def _save_detection_and_split_overlay(image, width, height, word_boxes, row_bounds, rows=4, cols=4):
+    """Save one image with Textract boxes, matched labels (green), and split grid."""
+    fig, ax = plt.subplots(1, figsize=(12, 8))
+    ax.imshow(image)
+    ax.set_xlim(0, width)
+    ax.set_ylim(height, 0)
+
+    for text, left, top, box_w, box_h, matched in word_boxes:
+        color = "lime" if matched else "dodgerblue"
+        lw = 2.5 if matched else 1.5
+        ax.add_patch(patches.Rectangle(
+            (left, top), box_w, box_h,
+            linewidth=lw, edgecolor=color, facecolor="none",
+        ))
+        if matched:
+            ax.plot(left + box_w / 2, top + box_h / 2, marker="o", markersize=6, color="lime")
+
+    for y in row_bounds:
+        ax.axhline(y, color="red", linewidth=2, linestyle="--", alpha=0.85)
+
+    for i in range(1, cols):
+        x = i * width / cols
+        ax.axvline(x, color="darkorange", linewidth=2, linestyle="--", alpha=0.85)
+
+    for row in range(rows):
+        y0, y1 = row_bounds[row], row_bounds[row + 1]
+        y_mid = (y0 + y1) / 2
+        if row == 3:
+            ax.text(
+                width / 2, y_mid, "II10s (rhythm strip)",
+                color="white", fontsize=11, ha="center", va="center",
+                bbox=dict(boxstyle="round,pad=0.3", facecolor="red", alpha=0.65),
+            )
+            continue
+        for col in range(cols):
+            x_mid = (col + 0.5) * width / cols
+            label = LEAD_GRID[row][col]
+            ax.text(
+                x_mid, y_mid, label,
+                color="white", fontsize=10, ha="center", va="center",
+                bbox=dict(boxstyle="round,pad=0.25", facecolor="darkorange", alpha=0.65),
+            )
+
+    ax.set_title("Blue=all Textract words | Green=matched label list | Red=row splits | Orange=column splits")
+    ax.axis("off")
+    plt.savefig("annotated_image.png", bbox_inches="tight", pad_inches=0.05)
+    plt.close(fig)
+
+
 def main(image_path, display, show_streamlit=False):
     image_path = image_path
 
@@ -36,53 +93,32 @@ def main(image_path, display, show_streamlit=False):
     image = Image.open(image_path)
     width, height = image.size
 
-    fig, ax = plt.subplots(1, figsize=(12, 8))
-    ax.imshow(image)
-    ax.set_xlim(0, width)
-    ax.set_ylim(height, 0)
-
-
     ECG_Labels = ['1', '2', '3', 'aVR', 'aVL', 'aVF', 'V1', 'V2', 'V3', 'V4', 'V5', 'V6', 'VI', 'II', 'I', 'III', '111',
                   '11', '|', '||', '|||', 'VA', 'VS', 'aV', 'VF', 'VL', 'VR']
 
     x_values = []
     y_values = []
     box = []
+    word_boxes = []
 
     for item in response['Blocks']:
-        if item['BlockType'] == 'WORD':
-            text = item.get('Text', '')
-            bbox = item['Geometry']['BoundingBox']
+        if item['BlockType'] != 'WORD':
+            continue
+        text = item.get('Text', '')
+        bbox = item['Geometry']['BoundingBox']
 
-            left = bbox['Left'] * width
-            top = bbox['Top'] * height
-            box_width = bbox['Width'] * width
-            box_height = bbox['Height'] * height
+        left = bbox['Left'] * width
+        top = bbox['Top'] * height
+        box_width = bbox['Width'] * width
+        box_height = bbox['Height'] * height
+        word_boxes.append((text, left, top, box_width, box_height, text in ECG_Labels))
 
-            if text in ECG_Labels:
-                x_values.append(left)
-                y_values.append(top)
-                box.append([left, top])
-
-                plt.plot(left, top, marker='o', markersize=5, color='green')
-                if display == True:
-                    print(f"Matched label '{text}' at topleft: ({left}, {top})")
-
-            rect = patches.Rectangle(
-                (left, top), box_width, box_height,
-                linewidth=2, edgecolor='blue', facecolor='none'
-            )
-            ax.add_patch(rect)
-
-    ax.axis('off')
-
-    output_path = "annotated_image.png"
-    plt.savefig(output_path, bbox_inches='tight')
-    if display == True:
-        print(f"Annotated image saved to {output_path}")
-        plt.show()
-    else:
-        plt.close()
+        if text in ECG_Labels:
+            x_values.append(left)
+            y_values.append(top)
+            box.append([left, top])
+            if display:
+                print(f"Matched label '{text}' at topleft: ({left}, {top})")
 
     y_values.sort()  # Ensure the values are sorted
     groups = []
@@ -198,8 +234,12 @@ def main(image_path, display, show_streamlit=False):
     groups_avg.append(groups_avg[-1] + heights_avg)
     if display == True:
         print(groups_avg)
-    split_image_path = image_path.split('/')
-    output_folder = f"{split_image_path[-1]}_split_images"
+
+    _save_detection_and_split_overlay(
+        image, width, height, word_boxes, groups_avg, rows=4, cols=4
+    )
+
+    output_folder = f"{os.path.basename(image_path)}_split_images"
 
     # Ensure output folder exists
     os.makedirs(output_folder, exist_ok=True)

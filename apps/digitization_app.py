@@ -67,6 +67,11 @@ def digitization_page():
         with tab_detection:
             annotated = Path(work_dir) / "annotated_image.png"
             if annotated.is_file():
+                st.caption(
+                    "**Blue** — every word Textract found. **Green** — token in the label allowlist "
+                    "(used for row detection). **Red dashed** — horizontal row cuts. "
+                    "**Orange dashed** — column cuts (4 per row). **Orange tags** — assigned lead name per cell."
+                )
                 st.image(str(annotated), use_container_width=True)
             else:
                 st.warning("Annotated image was not created.")
