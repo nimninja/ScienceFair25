@@ -11,6 +11,7 @@ from PIL import Image, ImageDraw
 
 import sys
 import boto3
+from paths import require_env
 import time
 start_time = time.perf_counter()
 import streamlit as st
@@ -77,14 +78,14 @@ def main(image_path, display, show_streamlit=False):
     image_path = image_path
 
 
-    access_key = 'REDACTED'
-    secret_access_key = 'REDACTED'
+    access_key = require_env('AWS_ACCESS_KEY_ID')
+    secret_access_key = require_env('AWS_SECRET_ACCESS_KEY')
 
     textract_client = boto3.client(
         'textract',
         aws_access_key_id=access_key,
         aws_secret_access_key=secret_access_key,
-        region_name='us-west-2'
+        region_name=os.environ.get('AWS_REGION', 'us-west-2')
     )
 
     with open(image_path, 'rb') as im:
@@ -291,14 +292,14 @@ def main(image_path, display, show_streamlit=False):
         for file in files:
 
             image_path = (subdir + '/' + file)
-            access_key = 'REDACTED'
-            secret_access_key = 'REDACTED'
+            access_key = require_env('AWS_ACCESS_KEY_ID')
+            secret_access_key = require_env('AWS_SECRET_ACCESS_KEY')
 
             textract_client = boto3.client(
                 'textract',
                 aws_access_key_id=access_key,
                 aws_secret_access_key=secret_access_key,
-                region_name='us-west-2'
+                region_name=os.environ.get('AWS_REGION', 'us-west-2')
             )
 
             with open(image_path, 'rb') as im:

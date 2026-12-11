@@ -59,8 +59,8 @@ html_code = """
                     componentProps: { title: 'Coze' },
                     auth: {
                         type: 'token',
-                        token: 'REDACTED',
-                        onRefreshToken: function () { return 'pat_****'; }
+                        token: '__COZE_TOKEN__',
+                        onRefreshToken: function () { return '__COZE_TOKEN__'; }
                     }
                 });
                 chatClient.render(chatContainer);
@@ -72,6 +72,8 @@ html_code = """
 </body>
 </html>
 """
+from paths import require_env
+html_code = html_code.replace("__COZE_TOKEN__", require_env("COZE_API_TOKEN"))
 st.components.v1.html(html_code, height=550)
 import streamlit as st
 import streamlit.components.v1 as components

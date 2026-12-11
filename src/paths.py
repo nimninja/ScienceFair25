@@ -38,4 +38,26 @@ def stemi_model_path() -> Path:
     return legacy
 
 
+def load_env(path: Path | None = None) -> None:
+    """Load KEY=VALUE lines from the project's .env into os.environ (no overrides)."""
+    env_file = path or PROJECT_ROOT / ".env"
+    if not env_file.is_file():
+        return
+    for line in env_file.read_text().splitlines():
+        line = line.strip()
+        if not line or line.startswith("#") or "=" not in line:
+            continue
+        key, value = line.split("=", 1)
+        os.environ.setdefault(key.strip(), value.strip().strip('"').strip("'"))
+
+
+def require_env(name: str) -> str:
+    """Return an environment variable, or fail with a clear message."""
+    value = os.environ.get(name)
+    if not value:
+        raise RuntimeError(f"{name} is not set. Add it to .env (see .env.example).")
+    return value
+
+
 setup_path()
+load_env()
